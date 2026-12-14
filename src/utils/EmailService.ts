@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import fs from "fs";
 import path from "path";
+import { envolverNoLayout, layoutEmail } from "./layoutEmail";
 
 interface EmailOptions {
   to: string;
@@ -40,7 +41,8 @@ class EmailService {
       htmlContent = htmlContent.split(`[${key}]`).join(value);
     }
 
-    return htmlContent;
+    // O arquivo guarda só o miolo do e-mail; topo, cores e rodapé vêm do layout.
+    return layoutEmail({ conteudoHtml: htmlContent });
   }
 
   public async sendConfirmationEmail(to: string, token: string): Promise<void> {
@@ -203,7 +205,7 @@ class EmailService {
       from: `"AquiTemODS" <${process.env.MAIL_USER}>`,
       to: options.to,
       subject: options.subject,
-      html: options.html,
+      html: envolverNoLayout(options.html),
     };
     await this.transporter.sendMail(message);
   }
